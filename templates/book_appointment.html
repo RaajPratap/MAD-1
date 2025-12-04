@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">
+    ← Back
+  </a>
+</div>
+
+<h1 class="mb-4">Book Appointment</h1>
+
+<div class="card">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Dr. {{ doctor.name }} - {{ doctor.specialization }}</h5>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label for="date" class="form-label">Select Date *</label>
+        <input type="date" 
+               class="form-control" 
+               id="date" 
+               name="date" 
+               min="{{ today }}"
+               required>
+        <div class="form-text">Choose your preferred appointment date</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="time" class="form-label">Select Time *</label>
+        <input type="time" 
+               class="form-control" 
+               id="time" 
+               name="time" 
+               required>
+        <div class="form-text">Choose your preferred appointment time</div>
+      </div>
+
+      <div class="alert alert-info">
+        <strong>Note:</strong> Your appointment will be scheduled pending doctor confirmation.
+      </div>
+
+      <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+        <button type="submit" class="btn btn-primary">Book Appointment</button>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

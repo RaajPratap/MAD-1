@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>User Registration</h2>
+  <form method="post" id="registrationForm">
+    <div class="mb-3">
+      <label class="form-label">Name</label>
+      <input type="text" name="name" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <input type="password" name="password" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Role</label>
+      <select name="role" id="roleSelect" class="form-select" required>
+        <option value="patient" {% if selected_role == 'patient' %}selected{% endif %}>Patient</option>
+        <option value="doctor" {% if selected_role == 'doctor' %}selected{% endif %}>Doctor</option>
+        <option value="admin" {% if selected_role == 'admin' %}selected{% endif %}>Admin</option>
+      </select>
+    </div>
+    <div class="mb-3" id="phoneField">
+      <label class="form-label">Phone</label>
+      <input type="text" name="phone" class="form-control">
+    </div>
+    <div class="mb-3" id="specializationField" style="display:none;">
+      <label class="form-label">Specialization</label>
+      <input type="text" name="specialization" class="form-control">
+    </div>
+    <button class="btn btn-success">Register</button>
+  </form>
+  
+  <script>
+    document.getElementById('roleSelect').addEventListener('change', function() {
+      const role = this.value;
+      const phoneField = document.getElementById('phoneField');
+      const specializationField = document.getElementById('specializationField');
+      
+      if (role === 'patient') {
+        phoneField.style.display = 'block';
+        specializationField.style.display = 'none';
+        specializationField.querySelector('input').removeAttribute('required');
+      } else if (role === 'doctor') {
+        phoneField.style.display = 'none';
+        specializationField.style.display = 'block';
+        specializationField.querySelector('input').setAttribute('required', 'required');
+      } else {
+        phoneField.style.display = 'none';
+        specializationField.style.display = 'none';
+        specializationField.querySelector('input').removeAttribute('required');
+      }
+    });
+  </script>
+{% endblock %}
+

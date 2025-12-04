@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="mb-4">Create Appointment</h1>
+
+<form method="post" action="{{ url_for('create_appointment') }}">
+  <div class="mb-3">
+    <label class="form-label">Patient</label>
+    <select name="patient_id" class="form-select" required>
+      <option value="">Select patient</option>
+      {% for p in patients %}
+      <option value="{{ p.id }}">{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Doctor</label>
+    <select name="doctor_id" class="form-select" required>
+      <option value="">Select doctor</option>
+      {% for d in doctors %}
+      <option value="{{ d.id }}">{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Date</label>
+    <input type="date" class="form-control" name="date" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Time</label>
+    <input type="time" class="form-control" name="time" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select">
+      <option value="scheduled">Scheduled</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Create</button>
+</form>
+
+{% endblock %}
+

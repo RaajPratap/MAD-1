@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="mb-4">Edit User</h1>
+
+<form method="post" action="{{ url_for('edit_user', user_id=user.id) }}" id="editForm">
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" class="form-control" name="name" value="{{ user.name }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Role</label>
+    <select name="role" id="roleSelect" class="form-select" required>
+      <option value="patient" {% if user.role == 'patient' %}selected{% endif %}>Patient</option>
+      <option value="doctor" {% if user.role == 'doctor' %}selected{% endif %}>Doctor</option>
+      <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+    </select>
+  </div>
+
+  <div class="mb-3" id="phoneField" {% if user.role != 'patient' %}style="display:none;"{% endif %}>
+    <label class="form-label">Phone (patients only)</label>
+    <input type="text" class="form-control" name="phone" value="{{ phone }}">
+  </div>
+
+  <div class="mb-3" id="specializationField" {% if user.role != 'doctor' %}style="display:none;"{% endif %}>
+    <label class="form-label">Specialization (doctors only)</label>
+    <input type="text" class="form-control" name="specialization" value="{{ specialization }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select" required>
+      <option value="active" {% if user.status == 'active' %}selected{% endif %}>Active</option>
+      <option value="blocked" {% if user.status == 'blocked' %}selected{% endif %}>Blocked</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+<script>
+  document.getElementById('roleSelect').addEventListener('change', function() {
+    const role = this.value;
+    const phoneField = document.getElementById('phoneField');
+    const specializationField = document.getElementById('specializationField');
+    
+    if (role === 'patient') {
+      phoneField.style.display = 'block';
+      specializationField.style.display = 'none';
+    } else if (role === 'doctor') {
+      phoneField.style.display = 'none';
+      specializationField.style.display = 'block';
+    } else {
+      phoneField.style.display = 'none';
+      specializationField.style.display = 'none';
+    }
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<h1 class="mb-4">Doctor Profile</h1>
+
+<div class="card">
+  <div class="card-header bg-info text-white">
+    <h3 class="mb-0">Dr. {{ doctor.name }}</h3>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <h5>Specialization</h5>
+        <p class="lead">{{ doctor.specialization }}</p>
+      </div>
+      <div class="col-md-6 mb-3">
+        <h5>Contact</h5>
+        <p>{{ doctor.email }}</p>
+      </div>
+    </div>
+
+    {% if doctor.bio %}
+    <div class="mb-3">
+      <h5>About</h5>
+      <p>{{ doctor.bio }}</p>
+    </div>
+    {% endif %}
+
+    {% if doctor.availability_info %}
+    <div class="mb-3">
+      <h5>Availability</h5>
+      <p>{{ doctor.availability_info }}</p>
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+      <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary">
+        Book Appointment with Dr. {{ doctor.name }}
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<h1 class="mb-4">Patient Medical History</h1>
+
+<!-- Patient Information -->
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Patient Information</h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <p><strong>Name:</strong> {{ patient.name }}</p>
+        <p><strong>Email:</strong> {{ patient.email }}</p>
+      </div>
+      <div class="col-md-6">
+        <p><strong>Phone:</strong> {{ patient.phone or 'Not provided' }}</p>
+        <p><strong>Address:</strong> {{ patient.address or 'Not provided' }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs for My Appointments vs All History -->
+<ul class="nav nav-tabs mb-3" id="historyTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="my-appointments-tab" data-bs-toggle="tab" 
+            data-bs-target="#my-appointments" type="button" role="tab" 
+            aria-controls="my-appointments" aria-selected="true">
+      My Appointments with Patient ({{ my_appointments|length }})
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="all-history-tab" data-bs-toggle="tab" 
+            data-bs-target="#all-history" type="button" role="tab" 
+            aria-controls="all-history" aria-selected="false">
+      Complete Medical History ({{ all_appointments|length }})
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content" id="historyTabsContent">
+  <!-- My Appointments Tab -->
+  <div class="tab-pane fade show active" id="my-appointments" role="tabpanel" 
+       aria-labelledby="my-appointments-tab">
+    <div class="card">
+      <div class="card-body">
+        {% if my_appointments %}
+        <div class="accordion" id="myAppointmentsAccordion">
+          {% for appt in my_appointments %}
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="myHeading{{ appt.id }}">
+              <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" 
+                      type="button" 
+                      data-bs-toggle="collapse" 
+                      data-bs-target="#myCollapse{{ appt.id }}" 
+                      aria-expanded="{% if loop.first %}true{% else %}false{% endif %}">
+                <div class="w-100">
+                  <strong>{{ appt.date }}</strong> at {{ appt.time }} - 
+                  <span class="badge 
+                    {% if appt.status == 'scheduled' %}bg-primary
+                    {% elif appt.status == 'completed' %}bg-success
+                    {% elif appt.status == 'cancelled' %}bg-danger
+                    {% else %}bg-secondary{% endif %} ms-2">
+                    {{ appt.status | title }}
+                  </span>
+                </div>
+              </button>
+            </h2>
+            <div id="myCollapse{{ appt.id }}" 
+                 class="accordion-collapse collapse {% if loop.first %}show{% endif %}" 
+                 data-bs-parent="#myAppointmentsAccordion">
+              <div class="accordion-body">
+                {% if appt.diagnosis or appt.treatment or appt.prescription or appt.notes %}
+                <div class="row">
+                  {% if appt.diagnosis %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Diagnosis</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.diagnosis }}</p>
+                  </div>
+                  {% endif %}
+                  
+                  {% if appt.treatment %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Treatment</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.treatment }}</p>
+                  </div>
+                  {% endif %}
+                  
+                  {% if appt.prescription %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Prescription</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.prescription }}</p>
+                  </div>
+                  {% endif %}
+                  
+                  {% if appt.notes %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Additional Notes</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.notes }}</p>
+                  </div>
+                  {% endif %}
+                </div>
+                {% if appt.created_at %}
+                <small class="text-muted">Record created: {{ appt.created_at }}</small>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">No treatment notes recorded for this appointment.</p>
+                {% endif %}
+                
+                {% if appt.status == 'scheduled' %}
+                <div class="mt-3">
+                  <a href="{{ url_for('doctor_appointment_details', appointment_id=appt.id) }}" 
+                     class="btn btn-primary btn-sm">
+                    Add/Edit Treatment Notes
+                  </a>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+          No appointments found with this patient.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- All History Tab -->
+  <div class="tab-pane fade" id="all-history" role="tabpanel" 
+       aria-labelledby="all-history-tab">
+    <div class="card">
+      <div class="card-body">
+        <div class="alert alert-warning">
+          <strong>Note:</strong> This shows the patient's complete medical history from all doctors 
+          to help you provide informed consultation.
+        </div>
+        
+        {% if all_appointments %}
+        <div class="accordion" id="allHistoryAccordion">
+          {% for appt in all_appointments %}
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="allHeading{{ appt.id }}">
+              <button class="accordion-button collapsed" 
+                      type="button" 
+                      data-bs-toggle="collapse" 
+                      data-bs-target="#allCollapse{{ appt.id }}">
+                <div class="w-100 d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ appt.date }}</strong> at {{ appt.time }} - 
+                    Dr. {{ appt.doctor_name }} ({{ appt.specialization }})
+                  </div>
+                  <span class="badge 
+                    {% if appt.status == 'scheduled' %}bg-primary
+                    {% elif appt.status == 'completed' %}bg-success
+                    {% elif appt.status == 'cancelled' %}bg-danger
+                    {% else %}bg-secondary{% endif %} ms-2">
+                    {{ appt.status | title }}
+                  </span>
+                </div>
+              </button>
+            </h2>
+            <div id="allCollapse{{ appt.id }}" 
+                 class="accordion-collapse collapse" 
+                 data-bs-parent="#allHistoryAccordion">
+              <div class="accordion-body">
+                <p><strong>Doctor:</strong> Dr. {{ appt.doctor_name }}</p>
+                <p><strong>Specialization:</strong> {{ appt.specialization }}</p>
+                <hr>
+                
+                {% if appt.diagnosis or appt.treatment or appt.prescription or appt.notes %}
+                <div class="row">
+                  {% if appt.diagnosis %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Diagnosis</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.diagnosis }}</p>
+                  </div>
+                  {% endif %}
+                  
+                  {% if appt.treatment %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Treatment</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.treatment }}</p>
+                  </div>
+                  {% endif %}
+                  
+                  {% if appt.prescription %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Prescription</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.prescription }}</p>
+                  </div>
+                  {% endif %}
+                  
+                  {% if appt.notes %}
+                  <div class="col-md-6 mb-3">
+                    <h6 class="text-primary">Notes</h6>
+                    <p class="bg-light p-2 rounded">{{ appt.notes }}</p>
+                  </div>
+                  {% endif %}
+                </div>
+                {% if appt.created_at %}
+                <small class="text-muted">Record created: {{ appt.created_at }}</small>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">No treatment notes available.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+          No medical history available for this patient.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

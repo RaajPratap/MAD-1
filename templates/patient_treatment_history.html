@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<h1 class="mb-4">📋 My Treatment History</h1>
+
+<!-- Completed Appointments with Treatment Notes -->
+<div class="card mb-4">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0">Completed Appointments ({{ completed_appointments|length }})</h5>
+  </div>
+  <div class="card-body">
+    {% if completed_appointments %}
+    <div class="accordion" id="completedAccordion">
+      {% for appt in completed_appointments %}
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="heading{{ appt.id }}">
+          <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" 
+                  type="button" 
+                  data-bs-toggle="collapse" 
+                  data-bs-target="#collapse{{ appt.id }}" 
+                  aria-expanded="{% if loop.first %}true{% else %}false{% endif %}" 
+                  aria-controls="collapse{{ appt.id }}">
+            <div class="w-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ appt.date }}</strong> at {{ appt.time }} - 
+                  Dr. {{ appt.doctor_name }} ({{ appt.specialization }})
+                </div>
+                <span class="badge bg-success me-2">Completed</span>
+              </div>
+            </div>
+          </button>
+        </h2>
+        <div id="collapse{{ appt.id }}" 
+             class="accordion-collapse collapse {% if loop.first %}show{% endif %}" 
+             aria-labelledby="heading{{ appt.id }}" 
+             data-bs-parent="#completedAccordion">
+          <div class="accordion-body">
+            <div class="row">
+              <div class="col-md-6">
+                <h6 class="text-primary">Appointment Details</h6>
+                <p><strong>Date:</strong> {{ appt.date }}</p>
+                <p><strong>Time:</strong> {{ appt.time }}</p>
+                <p><strong>Doctor:</strong> Dr. {{ appt.doctor_name }}</p>
+                <p><strong>Specialization:</strong> {{ appt.specialization }}</p>
+                {% if appt.created_at %}
+                <p><strong>Record Created:</strong> {{ appt.created_at }}</p>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                {% if appt.diagnosis or appt.treatment or appt.prescription or appt.notes %}
+                <h6 class="text-primary">Treatment Details</h6>
+                
+                {% if appt.diagnosis %}
+                <div class="mb-3">
+                  <strong>Diagnosis:</strong>
+                  <p class="bg-light p-2 rounded">{{ appt.diagnosis }}</p>
+                </div>
+                {% endif %}
+                
+                {% if appt.treatment %}
+                <div class="mb-3">
+                  <strong>Treatment:</strong>
+                  <p class="bg-light p-2 rounded">{{ appt.treatment }}</p>
+                </div>
+                {% endif %}
+                
+                {% if appt.prescription %}
+                <div class="mb-3">
+                  <strong>Prescription:</strong>
+                  <p class="bg-light p-2 rounded">{{ appt.prescription }}</p>
+                </div>
+                {% endif %}
+                
+                {% if appt.notes %}
+                <div class="mb-3">
+                  <strong>Additional Notes:</strong>
+                  <p class="bg-light p-2 rounded">{{ appt.notes }}</p>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="alert alert-info">
+                  <small>No treatment notes available for this appointment.</small>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      <p class="mb-0">You don't have any completed appointments yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Other Appointments (Scheduled/Cancelled) -->
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">Appointment History (All Status)</h5>
+  </div>
+  <div class="card-body">
+    {% if other_appointments %}
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Doctor</th>
+            <th>Specialization</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in other_appointments %}
+          <tr>
+            <td>{{ appt.date }}</td>
+            <td>{{ appt.time }}</td>
+            <td>Dr. {{ appt.doctor_name }}</td>
+            <td>{{ appt.specialization }}</td>
+            <td>
+              <span class="badge 
+                {% if appt.status == 'scheduled' %}bg-primary
+                {% elif appt.status == 'cancelled' %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                {{ appt.status | title }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      <p class="mb-0">No other appointments found.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Summary Card -->
+<div class="card mt-4 border-info">
+  <div class="card-body">
+    <h6 class="card-title text-info">📊 Summary</h6>
+    <div class="row text-center">
+      <div class="col-md-4">
+        <h3 class="text-success">{{ completed_appointments|length }}</h3>
+        <p class="text-muted">Completed Visits</p>
+      </div>
+      <div class="col-md-4">
+        <h3 class="text-primary">{{ other_appointments|length }}</h3>
+        <p class="text-muted">Other Appointments</p>
+      </div>
+      <div class="col-md-4">
+        <h3 class="text-info">{{ completed_appointments|length + other_appointments|length }}</h3>
+        <p class="text-muted">Total Appointments</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

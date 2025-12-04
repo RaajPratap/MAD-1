@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<h1 class="mb-4">Manage Your Availability</h1>
+
+<div class="card">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Set Availability for Next 7 Days</h5>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="alert alert-info">
+        <strong>Instructions:</strong> Check the boxes for days you are available and set your working hours.
+        Unchecked days will be marked as unavailable.
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 120px;">Date</th>
+              <th style="width: 100px;">Day</th>
+              <th style="width: 100px;">Available</th>
+              <th style="width: 150px;">Start Time</th>
+              <th style="width: 150px;">End Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day in availability_data %}
+            <tr>
+              <td>{{ day.date.strftime('%Y-%m-%d') }}</td>
+              <td><strong>{{ day.day_name }}</strong></td>
+              <td class="text-center">
+                <div class="form-check">
+                  <input 
+                    class="form-check-input" 
+                    type="checkbox" 
+                    name="available_{{ loop.index0 }}" 
+                    id="available_{{ loop.index0 }}"
+                    {% if day.is_available %}checked{% endif %}
+                  >
+                  <label class="form-check-label" for="available_{{ loop.index0 }}">
+                    Yes
+                  </label>
+                </div>
+              </td>
+              <td>
+                <input 
+                  type="time" 
+                  class="form-control" 
+                  name="start_time_{{ loop.index0 }}"
+                  value="{{ day.start_time }}"
+                  required
+                >
+              </td>
+              <td>
+                <input 
+                  type="time" 
+                  class="form-control" 
+                  name="end_time_{{ loop.index0 }}"
+                  value="{{ day.end_time }}"
+                  required
+                >
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+          💾 Save Availability
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mt-4">
+  <div class="card-header">
+    <h5 class="mb-0">Quick Actions</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted mb-3">Set all days to the same availability quickly:</p>
+    <button type="button" class="btn btn-sm btn-outline-success me-2" onclick="setAllAvailable(true)">
+      ✓ Mark All Available
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-danger" onclick="setAllAvailable(false)">
+      ✗ Mark All Unavailable
+    </button>
+  </div>
+</div>
+
+<script>
+function setAllAvailable(available) {
+  const checkboxes = document.querySelectorAll('input[type="checkbox"][name^="available_"]');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = available;
+  });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Doctor Dashboard</h1>
+  <div>
+    <a href="{{ url_for('doctor_availability') }}" class="btn btn-outline-primary me-2">
+      📅 Set Availability
+    </a>
+    <a href="{{ url_for('doctor_create_appointment') }}" class="btn btn-primary">
+      + Create Appointment
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <!-- Filter Buttons -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">{{ filter_label }} Appointments</h2>
+      <div class="btn-group" role="group">
+        <a href="{{ url_for('doctor_dashboard', filter='today') }}" 
+           class="btn btn-sm {% if view_filter == 'today' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+          Today
+        </a>
+        <a href="{{ url_for('doctor_dashboard', filter='week') }}" 
+           class="btn btn-sm {% if view_filter == 'week' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+          This Week
+        </a>
+      </div>
+    </div>
+    
+    {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+          <tr>
+            <td>{{ appt.date }}</td>
+            <td>{{ appt.time }}</td>
+            <td>{{ appt.patient_name }}</td>
+            <td>{{ appt.phone or 'N/A' }}</td>
+            <td>
+              <span class="badge 
+                {% if appt.status == 'scheduled' %}bg-primary
+                {% elif appt.status == 'completed' %}bg-success
+                {% elif appt.status == 'cancelled' %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                {{ appt.status | title }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('doctor_appointment_details', appointment_id=appt.id) }}" 
+                 class="btn btn-sm btn-info">
+                View Details
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      No appointments scheduled for {{ filter_label.lower() }}.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-4">
+    <h2 class="mb-3">Your Patients</h2>
+    
+    {% if patients %}
+    <div class="list-group">
+      {% for patient in patients %}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h6 class="mb-1">{{ patient.patient_name }}</h6>
+            <small class="text-muted d-block">{{ patient.patient_email }}</small>
+            {% if patient.phone %}
+            <small class="text-muted">📞 {{ patient.phone }}</small>
+            {% endif %}
+          </div>
+          <a href="{{ url_for('doctor_view_patient_history', patient_id=patient.patient_id) }}" 
+             class="btn btn-sm btn-outline-primary">
+            📋 View History
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      No patients assigned yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

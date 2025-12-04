@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+  <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+    ← Back to Dashboard
+  </a>
+</div>
+
+<h1 class="mb-4">Create New Appointment</h1>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label for="patient_id" class="form-label">Patient *</label>
+        <select class="form-select" id="patient_id" name="patient_id" required>
+          <option value="">-- Select Patient --</option>
+          {% for patient in patients %}
+          <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.email }})</option>
+          {% endfor %}
+        </select>
+        <div class="form-text">Select the patient for this appointment</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="date" class="form-label">Date *</label>
+        <input type="date" 
+               class="form-control" 
+               id="date" 
+               name="date" 
+               min="{{ today }}"
+               required>
+        <div class="form-text">Select the appointment date</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="time" class="form-label">Time *</label>
+        <input type="time" 
+               class="form-control" 
+               id="time" 
+               name="time" 
+               required>
+        <div class="form-text">Select the appointment time</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="status" class="form-label">Status</label>
+        <select class="form-select" id="status" name="status">
+          <option value="scheduled" selected>Scheduled</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+
+      <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+        <button type="submit" class="btn btn-primary">Create Appointment</button>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
